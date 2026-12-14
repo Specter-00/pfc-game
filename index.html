@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ピタリ！カロリー＆PFC当てゲーム</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#f1f5ee;--panel:#fff;--ink:#1c2b2a;--sub:#5b6b68;--line:#d9e2d8;--p:#e5533d;--f:#e9a920;--c:#2f7fc1;--ok:#2e9e5b;--over:#b3261e;--accent:#1c2b2a;--accent-ink:#f1f5ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a19;--panel:#1b2625;--ink:#e8f0ec;--sub:#96a8a3;--line:#2c3b39;--p:#ff7a63;--f:#f5be3e;--c:#5aa7e6;--ok:#58c98a;--over:#ff8a80;--accent:#e8f0ec;--accent-ink:#121a19}}
+:root[data-theme="dark"]{--bg:#121a19;--panel:#1b2625;--ink:#e8f0ec;--sub:#96a8a3;--line:#2c3b39;--p:#ff7a63;--f:#f5be3e;--c:#5aa7e6;--ok:#58c98a;--over:#ff8a80;--accent:#e8f0ec;--accent-ink:#121a19}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.6;padding-bottom:84px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px}
+h1{font-weight:900;font-size:clamp(28px,6vw,46px);line-height:1.15;margin:0 0 4px;letter-spacing:.01em}
+h1 .pita{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:0 .3em;border-radius:.25em;transform:rotate(-3deg);margin-right:.15em}
+.lead{color:var(--sub);margin:0 0 18px}
+.stages{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.stage{border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 14px;text-align:left;min-width:150px}
+.stage[aria-pressed=true]{border-color:var(--accent);box-shadow:4px 4px 0 var(--accent)}
+.stage b{display:block;font-weight:900}
+.stage small{color:var(--sub)}
+.goal{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.chip{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:700}
+.chip i{font-style:normal;display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:6px}
+.layout{display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:900px){.layout{grid-template-columns:1.25fr 1fr;align-items:start}.tray{position:sticky;top:12px}}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cat{border:2px solid var(--line);background:transparent;border-radius:999px;padding:4px 14px;font-weight:700}
+.cat[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+.food{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;text-align:left}
+.food:hover{border-color:var(--accent)}
+.food .n{font-weight:900}
+.food .u{color:var(--sub);font-size:13px}
+.food .m{font-size:13px;font-weight:700;display:flex;gap:8px;flex-wrap:wrap}
+.pc{color:var(--p)}.fc{color:#b07d00}.cc{color:var(--c)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .fc{color:var(--f)}}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px}
+.panel h2{margin:0 0 10px;font-size:18px;font-weight:900}
+.empty{color:var(--sub);padding:12px 0}
+.row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.row .nm{flex:1;min-width:0}.row .nm b{font-weight:700}.row .nm small{display:block;color:var(--sub)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:transparent;font-weight:900}
+.step span{min-width:38px;text-align:center;font-weight:900}
+.meters{margin:14px 0 4px;display:grid;gap:10px}
+.meter .top{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+.bar{position:relative;height:16px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:8px;transition:width .35s}
+.bar .tick{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink);left:66.667%}
+.meter .gap{font-size:13px;color:var(--sub)}
+.meter .gap.over{color:var(--over);font-weight:700}.meter .gap.ok{color:var(--ok);font-weight:700}
+.btns{display:flex;gap:8px;margin-top:12px}
+.go{flex:1;background:var(--accent);color:var(--accent-ink);border:0;border-radius:14px;padding:12px;font-weight:900;font-size:18px}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.ghost{background:transparent;border:2px solid var(--line);border-radius:14px;padding:12px 16px;font-weight:700}
+.result{margin-top:16px;border-top:2px solid var(--ink);padding-top:14px}
+.score{display:flex;align-items:baseline;gap:6px}
+.score .num{font-size:72px;font-weight:900;line-height:1}
+.score .pt{font-weight:900;font-size:20px}
+.rank{font-weight:900;font-size:22px;margin:2px 0}
+.bonus{display:inline-block;background:var(--f);color:#2a1f00;font-weight:900;border-radius:10px;padding:2px 12px;margin:6px 0;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.5) rotate(-6deg)}70%{transform:scale(1.15) rotate(2deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.bonus{animation:none}.bar .fill{transition:none}}
+.say{background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.hint{display:flex;align-items:center;gap:8px;padding:6px 0}
+.hint span{flex:1}
+.hint button{border:2px solid var(--accent);background:transparent;border-radius:10px;padding:2px 12px;font-weight:700}
+.bar-fixed{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:2px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:center;z-index:5}
+.bar-fixed .k{font-weight:900}
+.bar-fixed .go{flex:0 0 auto;padding:8px 22px;font-size:16px}
+.best{color:var(--sub);font-size:13px}
+
+.in{display:grid;gap:10px;grid-template-columns:1fr}
+.in label{font-weight:700;font-size:14px;display:block}
+.in input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.in input:focus-visible{outline:3px solid var(--c);outline-offset:1px}
+@media(min-width:560px){.in{grid-template-columns:1.4fr 1fr}}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ex button{border:2px dashed var(--line);background:transparent;border-radius:999px;padding:2px 12px;font-size:13px}
+.msg{margin-top:10px;font-size:14px}.msg.err{color:var(--over);font-weight:700}
+.row .x{border:0;background:transparent;font-size:18px;color:var(--sub);width:32px;height:32px}
+.row .mm{font-size:12px;font-weight:700;display:flex;gap:6px;flex-wrap:wrap}
+.note{color:var(--sub);font-size:12px;margin-top:8px}
+.chk{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px;font-size:14px}
+.chk small{color:var(--sub);font-size:12px}
+.chk .sg{margin:4px 0 6px}
+.chk .cr{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.chk .ok{color:var(--ok);font-weight:700}.chk .over{color:var(--over);font-weight:700}
+.panel h2.sub{margin:18px 0 0;font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="pita">ピタリ！</span>カロリー＆PFC当てゲーム</h1>
+  <p class="lead">食べたい食材と量を自由に書き込むと、内蔵の栄養辞書で計算します。目標にどれだけ近づけられるか勝負です。</p>
+  <div class="stages" id="stages"></div>
+  <div class="goal" id="goal"></div>
+  <div class="layout">
+    <section class="panel">
+      <h2>✍️ 食材と量を書き込む</h2>
+      <div class="in">
+        <div><label for="fd">食材・料理</label><input id="fd" autocomplete="off" placeholder="例：鶏むね肉のサラダ"></div>
+        <div><label for="am">量</label><input id="am" autocomplete="off" placeholder="例：150g、1皿、大盛り（空欄は普通盛り）"></div>
+      </div>
+      <div class="btns"><button class="go" id="addBtn" data-a="add">追加</button></div>
+      <div class="ex" id="ex"></div>
+      <div class="msg" id="msg"></div>
+      <p class="note">「納豆ご飯」「鶏胸肉のサラダ」のような組み合わせ料理もOK（辞書にある食材を自動で拾います）。配点は、カロリー＆PFC 70点＋糖質8点・ビタミンA/C 8点・塩分8点・鉄6点の計100点（ジャストフィット +5点、上限100）。食物繊維とカルシウムは参考表示です。分割入力もできるので、残り枠を見ながら次の一品を考えてみよう。推定は目安値で、四捨五入しています。</p>
+    </section>
+    <aside class="tray panel" id="tray"></aside>
+  </div>
+</div>
+<div class="bar-fixed"><span class="k" id="mini"></span><button class="go" id="miniGo" data-a="judge">判定！</button></div>
+<script>
+var STAGES=[
+ {id:1,name:"ステージ1：1食チャレンジ",sub:"基本の黄金配分",k:600,p:30,f:15,c:85},
+ {id:2,name:"ステージ2：朝食チャレンジ",sub:"軽めで高タンパク",k:400,p:22,f:10,c:55},
+ {id:3,name:"ステージ3：ガッツリ増量飯",sub:"大盛りでも正確に",k:800,p:45,f:22,c:110}
+];
+// [別名, 1人前g, kcal/100g, P, F, C]
+var DB=[
+["ご飯|白米|白飯|ライス|めし",150,156,2.5,.3,37.1],["玄米",150,152,2.8,1,35.6],
+["食パン|トースト|パン",60,248,8.9,4.1,44.4],["おにぎり|おむすび",100,180,4.5,1,38],
+["うどん",200,105,2.6,.4,21.6],["そば|蕎麦",200,132,4.8,1,26],["パスタ|スパゲッティ|スパゲティ",200,150,5.2,.9,28.4],
+["オートミール",40,380,13.7,5.7,69.1],["もち|餅",50,223,4,.8,50.3],
+["鶏むね|鶏胸|胸肉|むね肉",100,108,22.3,1.5,0],["鶏もも|もも肉",100,204,16.6,14.2,0],
+["サラダチキン",115,104,23,1.3,.4],["ささみ|ササミ",50,98,23,.8,0],
+["豚ロース|生姜焼き|しょうが焼き|豚肉|とんかつ",100,263,19.3,19.2,.2],["豚バラ",100,386,14.2,34.6,.1],
+["牛肉|牛赤身|ステーキ",100,182,19.2,10.7,.4],["ひき肉|ミンチ",100,259,17.3,19.2,.3],["ハンバーグ",120,220,13,15,8],
+["唐揚げ|から揚げ|からあげ",30,288,16,19,13],["餃子|ギョーザ",25,210,7.2,10.5,19.5],
+["鮭|サケ|サーモン|しゃけ",80,160,22.5,7.5,.1],["さば|サバ|鯖",90,247,20,17,.3],["ツナ",70,101,18,3,.2],
+["卵|たまご|玉子|ゆで卵|目玉焼き|オムレツ",60,142,12.2,10.2,.4],["納豆",45,200,16.5,10,12.1],
+["豆腐|冷奴|冷や奴",150,72,6.6,4.2,1.6],["厚揚げ",120,150,10.7,11.3,.9],["枝豆",50,134,11.7,6.2,8.8],
+["サラダ",150,20,.9,.1,4.3],["ブロッコリー",80,33,4.3,.5,5.2],["ほうれん草|おひたし",100,25,2.6,.4,3.1],
+["キャベツ",100,23,1.3,.2,5.2],["トマト",150,19,.7,.1,4.7],["きゅうり|キュウリ",100,14,1,.1,3],
+["味噌汁|みそ汁|お味噌汁",160,25,1.7,.8,2.9],["じゃがいも|ジャガイモ|ポテト",130,59,1.8,.1,17.3],
+["さつまいも|サツマイモ|焼き芋|焼きいも",150,134,1.2,.2,31.5],["アボカド",70,187,2.5,18.7,6.2],
+["バナナ",100,86,1.1,.2,22.5],["りんご|リンゴ",200,53,.1,.2,15.5],["みかん|ミカン",90,46,.7,.1,12],
+["ヨーグルト",100,62,3.6,3,4.9],["牛乳|ミルク",200,67,3.3,3.8,4.8],["チーズ",18,339,22.7,26,1.3],
+["プロテイン",30,365,73,5,10],["アーモンド|ナッツ",20,608,19,54,20],["チョコ|チョコレート",20,558,5.8,34.1,55.8],
+["オリーブ油|オリーブオイル|サラダ油|油",5,921,0,100,0],["バター",10,745,.6,81,.2],["マヨネーズ|マヨ",12,703,1.5,76,2.1],
+["ドレッシング",15,380,3.5,37,10],["ビール",350,40,.3,0,3.1],["コーヒー",200,4,.2,0,.7],["水|お茶|麦茶|緑茶",200,0,0,0,0]
+];
+// 100gあたり [食物繊維g, 食塩g, ビタミンCmg, ビタミンAμg, カルシウムmg, 鉄mg]（DBと同じ並び）
+var EX=[[.3,0,0,0,3,.1],[1.4,0,0,0,7,.6],[4.2,1.2,0,0,22,.5],[.3,.5,0,0,3,.1],[.5,.3,0,0,6,.2],[2,0,0,0,9,.8],[1.5,0,0,0,8,.7],[9.4,0,0,0,47,3.9],[.5,0,0,0,3,.1],
+[0,.1,1,5,4,.3],[0,.1,3,39,5,.7],[0,1.2,0,5,5,.3],[0,.1,2,5,3,.2],[0,.1,1,6,4,.3],[0,.1,2,11,3,.6],[0,.1,1,3,4,2.8],[0,.2,1,13,6,1],[.8,1,1,25,20,1],[.3,.8,1,15,8,.6],[1.1,.9,3,20,25,.9],
+[0,.5,1,11,14,.4],[0,.3,0,37,10,1.3],[0,.9,0,5,4,.5],[0,.4,0,210,51,1.8],[6.7,0,0,0,90,3.3],[1.1,0,0,0,86,.9],[.7,0,0,0,240,2.6],[5,0,15,22,58,2.7],
+[1.6,.1,12,40,16,.3],[4.3,0,54,66,38,1],[3.6,0,19,380,69,.9],[1.8,0,41,4,43,.3],[1,0,15,45,7,.2],[1.1,0,14,28,26,.3],[.5,.9,1,3,10,.3],[1.8,0,11,0,4,.4],[3.5,0,15,3,36,.7],[5.6,0,15,7,9,.7],
+[1.1,0,16,5,6,.3],[1.4,0,4,2,3,.1],[1,0,32,84,15,.2],[0,.1,0,33,120,0],[0,.1,1,38,110,0],[0,2.8,0,260,630,.3],[0,.8,0,0,300,.5],[10.4,0,0,0,260,3.6],[3.9,.1,0,0,240,2.4],
+[0,0,0,0,0,0],[0,1.9,0,520,15,0],[0,1.9,0,45,8,.3],[.4,2.5,1,0,30,.6],[0,0,0,0,3,0],[0,0,0,0,2,0],[0,0,0,0,0,0]];
+DB.forEach(function(d,i){d.push.apply(d,EX[i])});
+var KEYS=["k","p","f","c","fib","na","vc","va","ca","fe"];
+function mk(d,g){var q=g/100,o=function(v){return Math.round(v*q*10)/10};return {name:d[0].split("|")[0],amount:"約"+Math.round(g)+"g",k:Math.round(d[2]*q),p:Math.round(d[3]*q),f:Math.round(d[4]*q),c:Math.round(d[5]*q),fib:o(d[6]),na:o(d[7]),vc:o(d[8]),va:Math.round(d[9]*q),ca:Math.round(d[10]*q),fe:o(d[11])}}
+var ALIAS=[];DB.forEach(function(d,i){d[0].split("|").forEach(function(a){ALIAS.push([a.normalize("NFKC").toLowerCase(),i])})});
+ALIAS.sort(function(x,y){return y[0].length-x[0].length});
+var EXS=[["ご飯","200g"],["鮭の塩焼き","1切れ"],["納豆","1パック"],["味噌汁","1杯"],["鶏胸肉のサラダ","1皿"]];
+var S={stage:0,items:[],res:null,best:{},busy:false,sample:undefined,last:null,hints:[]};
+try{var bb=localStorage.getItem("pfc_best");if(bb)S.best=JSON.parse(bb)||{}}catch(e){}
+var $=function(i){return document.getElementById(i)};
+var r1=function(x){return Math.round(x)};
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function num(v){v=Number(v);return isFinite(v)&&v>=0?v:0}
+function tot(items){var t={};KEYS.forEach(function(z){t[z]=0});items.forEach(function(d){KEYS.forEach(function(z){t[z]+=d[z]||0})});return t}
+function subScore(t,g){
+  var m=g.k/600,sug=Math.max(0,(t.c||0)-(t.fib||0));
+  function mn(v,r){return Math.min(1,(v||0)/r)}
+  function mx(v,r){return v<=r?1:Math.max(0,1-(v-r)/r)}
+  var o={sug:8*mx(sug,g.c-7*m),vit:4*mn(t.vc,33*m)+4*mn(t.va,300*m),na:8*mx(t.na||0,2.5*m),fe:6*mn(t.fe,2.5*m)};
+  o.sum=o.sug+o.vit+o.na+o.fe;return o;
+}
+function score(t,g){
+  var w={k:.4,p:.2,f:.2,c:.2},s=0;
+  for(var x in w){var rel=Math.abs(t[x]-g[x])/g[x];s+=w[x]*Math.max(0,1-rel/0.5)}
+  s*=100;var just=Math.abs(t.k-g.k)/g.k<=0.05;
+  var all=["p","f","c"].every(function(x){return Math.abs(t[x]-g[x])/g[x]<=0.08});
+  var sb=subScore(t,g),bs=s*0.7;
+  return {just:just,all:all,bs:bs,sb:sb,total:Math.min(100,Math.round(bs+sb.sum+(just?5:0)))};
+}
+function frac(v){var m=String(v).match(/^(\d+)\/(\d+)$/);return m?m[1]/m[2]:parseFloat(v)}
+function parseAmt(str){
+  var s=str.normalize("NFKC").toLowerCase(),n=1,g=null,m;
+  if(/大盛/.test(s))n=1.5;else if(/小盛|少なめ/.test(s))n=.7;else if(/半分|半/.test(s))n=.5;else if(/倍|ダブル/.test(s))n=2;
+  if((m=s.match(/(\d+(?:\.\d+)?)\s*(kg|g|グラム|ml|cc|リットル|l)(?![a-z])/))){
+    var v=parseFloat(m[1]),u=m[2];g=(u==="kg"||u==="リットル"||u==="l")?v*1000:v;
+  }else if((m=s.match(/(大さじ|小さじ)\s*(\d+\/\d+|\d+(?:\.\d+)?)?/))){
+    g=(m[1]==="大さじ"?15:5)*(m[2]?frac(m[2]):1);
+  }else if((m=s.match(/(\d+\/\d+|\d+(?:\.\d+)?)\s*(個|枚|杯|本|パック|切れ|皿|玉|缶|人前|膳|袋|つ|食|粒|丁)?/))){
+    n*=frac(m[1]);
+  }
+  return {g:g,n:n};
+}
+function lookup(food,amtStr){
+  var rest=food.normalize("NFKC").toLowerCase(),found=[];
+  ALIAS.forEach(function(a){
+    var i=rest.indexOf(a[0]);
+    if(i>=0&&!found.some(function(f){return f.id===a[1]})){found.push({id:a[1],pos:i});rest=rest.replace(a[0],new Array(a[0].length+1).join("\u0001"))}
+  });
+  found.sort(function(x,y){return x.pos-y.pos});
+  var am=parseAmt(amtStr||food);
+  return found.map(function(f,k){
+    var d=DB[f.id],g=(k===0&&am.g!=null)?am.g:d[1]*am.n,q=g/100;
+    return mk(d,g);
+  });
+}
+async function getSample(){
+  if(S.sample===undefined){try{S.sample=await window.claude.use("sample")}catch(e){S.sample=null}}
+  return S.sample;
+}
+function errText(e){
+  var c=e&&e.code;
+  if(c==="not_granted")return "AI推定が許可されませんでした。内蔵辞書にある食べ物なら許可なしで遊べます。";
+  if(c==="rate_limited")return "混み合っています。少し待ってからもう一度どうぞ。";
+  if(c==="unavailable")return "この環境ではAI推定が使えません。";
+  return "うまく推定できませんでした。表現を変えてもう一度試してください。";
+}
+async function aiEstimate(food,amt){
+  var sm=await getSample();if(!sm)throw {code:"unavailable"};
+  var prompt="あなたは日本の栄養士です。一般的な栄養価の目安で、次の食事の栄養価を推定してください。\n食べ物: "+food+"\n量: "+(amt||"（指定なし。一般的な1人前）")+"\n組み合わせ料理は構成要素ごとに分けてください。食べ物でなければ items を空配列に。\n出力はJSONのみ。形式:\n{\"items\":[{\"name\":\"食材名\",\"amount\":\"推定した量\",\"kcal\":整数,\"p\":整数,\"f\":整数,\"c\":整数,\"fiber\":食物繊維g,\"salt\":食塩相当量g,\"vc\":ビタミンCmg,\"va\":ビタミンAμgRAE,\"ca\":カルシウムmg,\"fe\":鉄mg}]}";
+  var r=await sm.json(prompt,{modelTier:"quick"});
+  return ((r&&r.items)||[]).map(function(x){return {name:String(x.name||food).slice(0,40),amount:String(x.amount||amt||"").slice(0,40),k:r1(num(x.kcal)),p:r1(num(x.p)),f:r1(num(x.f)),c:r1(num(x.c)),fib:num(x.fiber),na:num(x.salt),vc:num(x.vc),va:num(x.va),ca:num(x.ca),fe:num(x.fe)}});
+}
+function addItems(items,m){items.forEach(function(d){S.items.push(d)});S.res=null;S.last=null;$("fd").value="";$("am").value="";m.className="msg";m.textContent="追加しました！メーターで残り枠を確認しよう。";renderTray()}
+function addItem(){
+  var food=$("fd").value.trim(),amt=$("am").value.trim(),m=$("msg");
+  if(!food){m.className="msg err";m.textContent="食材や料理名を入力してください。";return}
+  var items=lookup(food,amt);
+  if(items.length){addItems(items,m);return}
+  S.last={food:food,amt:amt};m.className="msg err";
+  m.innerHTML='内蔵辞書に「'+esc(food)+'」が見つかりません。別の言い方（例：「鶏肉」→「鶏むね」）でも試してみてね。'+(window.claude?'<br><button class="ghost" data-a="ai" style="margin-top:6px;padding:6px 14px">AIで推定する（利用許可が必要）</button>':'');
+}
+async function aiAdd(){
+  if(S.busy||!S.last)return;var m=$("msg");S.busy=true;m.className="msg";m.textContent="🎤 AI栄養士が計算中…";
+  try{var items=await aiEstimate(S.last.food,S.last.amt);
+    if(!items.length){m.className="msg err";m.textContent="食べ物として読み取れませんでした。"}else addItems(items,m)
+  }catch(e){m.className="msg err";m.textContent=errText(e)}
+  S.busy=false;
+}
+function meter(lbl,col,v,gv,unit){
+  var pct=Math.min(150,v/gv*100)/150*100,diff=v-gv,rel=Math.abs(diff)/gv;
+  var cls=rel<=0.05?"ok":(diff>0?"over":""),msg;
+  if(rel<=0.05)msg="ピッタリ圏内！";else if(diff>0)msg=r1(diff)+unit+" オーバー";else msg="あと "+r1(-diff)+unit;
+  return '<div class="meter"><div class="top"><span>'+lbl+'</span><span>'+r1(v)+' / '+gv+unit+'</span></div><div class="bar"><div class="fill" style="width:'+pct+'%;background:'+(diff>gv*0.05?"var(--over)":col)+'"></div><div class="tick"></div></div><div class="gap '+cls+'">'+msg+'</div></div>';
+}
+function say(sc,r){
+  if(r.just&&r.all)return "完璧です！！ 栄養士も思わず立ち上がりました！スタンディングオベーション！";
+  if(sc>=95)return "神業！ほぼ誤差なし！あなたの目盛りは何ミリ単位ですか！？";
+  if(sc>=85)return "お見事！あと一歩でパーフェクト、狙えます！";
+  if(sc>=70)return "いい線いってます！調整すれば一気にハイスコアですよ！";
+  if(sc>=50)return "惜しい！メーターを見ながら調整すれば、まだまだ伸びます！";
+  return "ここからが勝負！メーターを見ながら巻き返しましょう！";
+}
+function rank(sc){return sc>=95?"🏆 PERFECT!!":sc>=85?"🥇 GREAT!":sc>=70?"🥈 GOOD!":sc>=50?"🥉 もう一歩！":"💪 リトライ！"}
+function hintList(t,g){
+  var cur=score(t,g).total,out=[];
+  DB.forEach(function(d){
+    var best=null;
+    [.5,1,2].forEach(function(m){
+      var it=mk(d,d[1]*m),t2={};KEYS.forEach(function(z){t2[z]=(t[z]||0)+it[z]});
+      var sc=score(t2,g).total;
+      if(sc>cur&&(!best||sc>best.sc))best={sc:sc,text:it.name+" "+it.amount+"を足す",item:it};
+    });
+    if(best)out.push(best);
+  });
+  S.items.forEach(function(it,idx){
+    var t2={};KEYS.forEach(function(z){t2[z]=t[z]-(it[z]||0)/2});
+    var sc=score(t2,g).total;if(sc>cur)out.push({sc:sc,text:it.name+"を半分にする",half:idx});
+  });
+  out.sort(function(a,b){return b.sc-a.sc});return out.slice(0,3);
+}
+function microNote(t,g){
+  var m=g.k/600,a=[],sug=t.c-t.fib;
+  if(t.na>2.5*m)a.push("塩分が"+fm(t.na-2.5*m,1)+"g多め");
+  if(sug>g.c-7*m)a.push("糖質が"+r1(sug-(g.c-7*m))+"g多め");
+  if(t.fe<2.5*m*.7)a.push("鉄があと"+fm(2.5*m-t.fe,1)+"mg");
+  if(t.vc<33*m*.7)a.push("ビタミンCがあと"+r1(33*m-t.vc)+"mg");
+  if(t.va<300*m*.7)a.push("ビタミンAがあと"+r1(300*m-t.va)+"μg");
+  return a.length?"栄養面では："+a.join("、")+"。":"";
+}
+function resultHTML(r){
+  var g=STAGES[S.stage],t=r.t,h='<div class="result"><div class="score"><span class="num">'+r.s.total+'</span><span class="pt">点 / 100</span></div><div class="rank">'+rank(r.s.total)+'</div>';
+  if(r.s.just)h+='<div class="bonus">🎯 ジャストフィットボーナス！ +5</div>';
+  h+='<div class="say">🎤 '+say(r.s.total,r.s)+'</div>';
+  var rows=[["カロリー",t.k,g.k,"kcal"],["タンパク質",t.p,g.p,"g"],["脂質",t.f,g.f,"g"],["炭水化物",t.c,g.c,"g"]];
+  h+='<table><tr><th></th><th>摂取</th><th>目標</th><th>誤差</th></tr>'+rows.map(function(x){var d=x[1]-x[2];return '<tr><td>'+x[0]+'</td><td>'+r1(x[1])+x[3]+'</td><td>'+x[2]+x[3]+'</td><td>'+(d>0?"+":"")+r1(d)+x[3]+'</td></tr>'}).join("")+'</table>';
+  h+=starsHTML(t,g);
+  return h+'</div>';
+}
+function checks(t,g){var m=g.k/600,sg=Math.max(0,t.c-t.fib);return [
+ {l:"糖質",v:sg,u:"g",ref:g.c-7*m,max:1,d:1,sc:1},{l:"食塩相当量",v:t.na,u:"g",ref:2.5*m,max:1,d:1,sc:1},
+ {l:"ビタミンC",v:t.vc,u:"mg",ref:33*m,sc:1},{l:"ビタミンA",v:t.va,u:"μg",ref:300*m,sc:1},
+ {l:"鉄",v:t.fe,u:"mg",ref:2.5*m,d:1,sc:1},
+ {l:"食物繊維",v:t.fib,u:"g",ref:7*m,d:1},{l:"カルシウム",v:t.ca,u:"mg",ref:250*m}]}
+function fm(v,d){return d?(Math.round(v*10)/10):Math.round(v)}
+function okc(x){return x.max?x.v<=x.ref:x.v>=x.ref}
+var MCOL={"糖質":"var(--c)","食塩相当量":"#9b6fd1","ビタミンC":"var(--f)","ビタミンA":"#e07b39","鉄":"#b5523f","食物繊維":"var(--ok)","カルシウム":"#3fa9a3"};
+function meter2(x){
+  var d=x.d,v=x.v,ref=x.ref,pct=Math.min(150,v/ref*100)/150*100,ok=okc(x),msg,cls;
+  if(x.max){if(ok){msg="OK！上限まで あと"+fm(ref-v,d)+x.u;cls="ok"}else{msg=fm(v-ref,d)+x.u+" オーバー";cls="over"}}
+  else{if(ok){msg="目安クリア！";cls="ok"}else{msg="あと "+fm(ref-v,d)+x.u;cls=""}}
+  var lbl=x.l+(x.sc?' <small>【採点】</small>':'');
+  return '<div class="meter"><div class="top"><span>'+lbl+'</span><span>'+fm(v,d)+' / '+fm(ref,d)+x.u+(x.max?' 未満':'')+'</span></div><div class="bar"><div class="fill" style="width:'+pct+'%;background:'+(x.max&&!ok?"var(--over)":MCOL[x.l])+'"></div><div class="tick"></div></div><div class="gap '+cls+'">'+msg+'</div></div>';
+}
+function checkHTML(t,g){
+  if(!S.items.length)return "";
+  return '<h2 class="sub">🧪 栄養バランス</h2><div class="meters">'+checks(t,g).map(meter2).join("")+'</div><div class="note">黒い目印が1食の目安です。【採点】は点数に反映／糖質＝炭水化物−食物繊維</div>';
+}
+function starsHTML(t,g){
+  var r=score(t,g),b=r.sb,n=checks(t,g).filter(okc).length;
+  return '<table><tr><th>内訳</th><th>得点</th></tr><tr><td>カロリー＆PFC</td><td>'+r1(r.bs)+' / 70</td></tr><tr><td>糖質</td><td>'+r1(b.sug)+' / 8</td></tr><tr><td>ビタミンA・C</td><td>'+r1(b.vit)+' / 8</td></tr><tr><td>塩分</td><td>'+r1(b.na)+' / 8</td></tr><tr><td>鉄</td><td>'+r1(b.fe)+' / 6</td></tr>'+(r.just?'<tr><td>ジャストフィット</td><td>+5</td></tr>':'')+'</table><div class="msg">🧪 栄養チェック <b>'+"★".repeat(n)+"☆".repeat(7-n)+'</b>（'+n+'/7クリア）</div>';
+}
+function renderTray(){
+  var g=STAGES[S.stage],t=tot(S.items),h='<h2>🍽️ あなたのトレー</h2>';
+  if(!S.items.length)h+='<div class="empty">左の欄に食べたいものを書き込もう。</div>';
+  h+=S.items.map(function(d,i){return '<div class="row"><div class="nm"><b>'+esc(d.name)+'</b><small>'+esc(d.amount)+'</small><span class="mm"><span>'+d.k+'kcal</span><span class="pc">P'+d.p+'</span><span class="fc">F'+d.f+'</span><span class="cc">C'+d.c+'</span></span></div><button class="x" data-a="del" data-i="'+i+'" aria-label="削除">✕</button></div>'}).join("");
+  h+='<div class="meters">'+meter("🔥 カロリー","var(--ok)",t.k,g.k,"kcal")+meter("🥩 タンパク質","var(--p)",t.p,g.p,"g")+meter("🧈 脂質","var(--f)",t.f,g.f,"g")+meter("🍚 炭水化物","var(--c)",t.c,g.c,"g")+'</div>';
+  h+=checkHTML(t,g)+'<div class="btns"><button class="go" data-a="judge"'+(S.items.length?'':' disabled')+'>判定！</button><button class="ghost" data-a="clear">リセット</button></div>';
+  if(S.res)h+=resultHTML(S.res);
+  $("tray").innerHTML=h;
+  $("mini").textContent=r1(t.k)+' / '+g.k+' kcal';
+  $("miniGo").disabled=!S.items.length;
+}
+function render(){
+  var g=STAGES[S.stage];
+  $("stages").innerHTML=STAGES.map(function(s,i){return '<button class="stage" aria-pressed="'+(i===S.stage)+'" data-a="stage" data-i="'+i+'"><b>'+s.name+'</b><small>'+s.sub+'</small></button>'}).join("");
+  $("goal").innerHTML='<span class="chip">目標</span><span class="chip">'+g.k+' kcal</span><span class="chip"><i style="background:var(--p)"></i>P '+g.p+'g</span><span class="chip"><i style="background:var(--f)"></i>F '+g.f+'g</span><span class="chip"><i style="background:var(--c)"></i>C '+g.c+'g</span>'+(S.best[g.id]?'<span class="best">自己ベスト '+S.best[g.id]+'点</span>':'');
+  $("ex").innerHTML='<span class="best">入力例：</span>'+EXS.map(function(x,i){return '<button data-a="ex" data-i="'+i+'">'+x[0]+' '+x[1]+'</button>'}).join("");
+  renderTray();
+}
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-a]");if(!el||el.disabled)return;
+  var a=el.dataset.a,i=+el.dataset.i;
+  if(a==="stage"){S.stage=i;S.items=[];S.res=null;render()}
+  else if(a==="add")addItem();
+  else if(a==="ai")aiAdd();
+  else if(a==="ex"){$("fd").value=EXS[i][0];$("am").value=EXS[i][1];$("fd").focus()}
+  else if(a==="del"){S.items.splice(i,1);S.res=null;renderTray()}
+  else if(a==="clear"){S.items=[];S.res=null;renderTray()}
+  else if(a==="hint"){var x=S.hints[i];if(x){
+    if(x.item)S.items.push(x.item);
+    else{var it=S.items[x.half];KEYS.forEach(function(z){var v=(it[z]||0)/2;it[z]=z.length===1?r1(v):Math.round(v*10)/10});it.amount=it.amount+"（半分）"}
+    S.res=null;renderTray()}}
+  else if(a==="judge"){
+    if(!S.items.length)return;
+    var g=STAGES[S.stage],t=tot(S.items),s=score(t,g);S.res={t:t,s:s};
+    if(!S.best[g.id]||s.total>S.best[g.id]){S.best[g.id]=s.total;try{localStorage.setItem("pfc_best",JSON.stringify(S.best))}catch(er){}}
+    render();var rr=document.querySelector(".result");if(rr&&rr.scrollIntoView)rr.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+});
+["fd","am"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();addItem()}})});
+render();
+</script>
+</body>
+</html>
